@@ -39,3 +39,6 @@ temp/
 
 # Nested git (use this workspace root only)
 SENTINEL/.git/
+
+# Office lock files
+~$*
