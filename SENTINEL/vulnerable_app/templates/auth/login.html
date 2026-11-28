@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+{% block body %}
+{% include "components/lab_warning_banner.html" %}
+<main class="auth-page">
+  <section class="card auth-card" aria-labelledby="login-heading">
+    <div class="brand-row">
+      <img
+        class="brand-logo"
+        src="{{ url_for('static', filename='img/comsat_logo.jpg') }}"
+        alt="COMSATS University Islamabad"
+        width="40"
+        height="40"
+      >
+      <div>
+        <strong>SENTINEL</strong>
+        <div class="form-hint">{{ edition_label }}</div>
+      </div>
+    </div>
+    <h1 id="login-heading">{{ page_title }}</h1>
+    <p class="form-hint">Sign in with your fictional laboratory account.{% if case_id %} Educational case <strong>{{ case_id }}</strong>.{% endif %}</p>
+
+    {% if error %}
+    <div class="alert alert-error" role="alert">{{ icon('alert-triangle', 16) }}<span>{{ error }}</span></div>
+    {% endif %}
+    {% include "components/flash.html" %}
+
+    <form method="post" action="{{ form_action }}" data-loading novalidate>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input class="input" id="username" name="username" type="text" autocomplete="username" required maxlength="64" value="{{ username or '' }}">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+          <button type="button" class="btn btn-secondary" data-password-toggle="#password" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading-text="Signing in…">Sign in</button>
+    </form>
+
+    <div class="auth-links">
+      {% if variant == 'quick' %}
+      <a href="{{ url_for('auth.login') }}">Standard sign in</a>
+      {% else %}
+      <a href="{{ url_for('auth.quick_login') }}">Quick sign in</a>
+      {% endif %}
+      <a href="{{ url_for('main.about') }}">About</a>
+    </div>
+
+    <p class="lab-notice">
+      Local educational environment only. Do not use real credentials. Host: 127.0.0.1
+    </p>
+  </section>
+</main>
+{% endblock %}

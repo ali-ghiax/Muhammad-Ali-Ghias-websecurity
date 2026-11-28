@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SENTINEL Assessment Summary</title>
+  <link rel="stylesheet" href="/static/css/report-print.css">
+  <style>
+    /* Inline fallback if file:// opened outside console */
+    body { font-family: Georgia, 'Times New Roman', serif; color: #111; margin: 24px; }
+    h1,h2,h3 { font-family: 'Segoe UI', Arial, sans-serif; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #ccc; padding: 8px; vertical-align: top; text-align: left; }
+    th { background: #f3f4f6; }
+    .mono { font-family: Consolas, monospace; font-size: 0.85rem; word-break: break-word; }
+    .meta { color: #444; }
+    .warn { border: 1px solid #b45309; background: #fffbeb; padding: 12px; }
+    @media print {
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      thead { display: table-header-group; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SENTINEL Assessment Summary</h1>
+    <p class="meta">Generated 2026-11-28T07:28:02.752246+00:00 · Target http://127.0.0.1:5000</p>
+  </header>
+
+  <section>
+    <h2>Methodology and scope</h2>
+    <p>Authorized educational assessment against the fictional SENTINEL employee portal on http://127.0.0.1:5000 only. Fictional laboratory accounts. No production systems, no attack payload libraries, and no automated bypass discovery.</p>
+  </section>
+
+  <section>
+    <h2>Executive metrics</h2>
+    
+    <table>
+      <tbody>
+        <tr><th>Total stored results</th><td>20</td></tr>
+        <tr><th>Modules with at least one result</th><td>5 / 5</td></tr>
+        <tr><th>Current findings (latest)</th><td>0</td></tr>
+        <tr><th>Valid before/after comparisons</th><td>0</td></tr>
+        <tr><th>Successfully remediated</th><td>0</td></tr>
+        <tr><th>Remediation percentage</th><td>n/a (no valid comparisons)</td></tr>
+        <tr><th>Inconclusive stored rows</th><td>0</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  
+            <section class="case page-break">
+              <h2>V1 — SQL Query Safety</h2>
+              <h3>Methodology</h3>
+              <p>Compare ordinary invalid login vs legitimate fictional credentials on /login; confirm authentication via SENTINEL-AUTHENTICATED-USER marker.</p>
+              <h3>Root cause</h3>
+              <p>Constructing SQL with string concatenation of user-controlled input can alter query structure and bypass intended authentication checks.</p>
+              <h3>Remediation / security control</h3>
+              <p>Parameterized SQLite username lookup and Werkzeug password hash verification.</p>
+              <p>Use bound parameters for username retrieval; verify hashes with Werkzeug; never concatenate credentials into SQL; do not establish a session on failure.</p>
+              <h3>Before / after</h3>
+              <table>
+                <thead><tr><th>Phase</th><th>Status</th><th>Observed</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Before remediation</td>
+                    <td>NOT VULNERABLE</td>
+                    <td class="mono">Invalid credentials rejected (no marker); legitimate login and optional fixture established marker. details=invalid_rejected_marker=True;valid_marker=True</td>
+                  </tr>
+                  <tr>
+                    <td>After remediation</td>
+                    <td>Not run</td>
+                    <td class="mono">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>Comparison:</strong> Incomplete (missing phase)
+                 · <strong>Regression:</strong> incomplete</p>
+              <h3>Known limitations</h3>
+              <p>Laboratory module only. Passing V1 does not prove absence of all injection classes or production readiness.</p>
+            </section>
+            
+            <section class="case page-break">
+              <h2>V2 — Authentication Validation</h2>
+              <h3>Methodology</h3>
+              <p>Fresh sessions: empty password, wrong password, then valid lab credentials on /quick-login.</p>
+              <h3>Root cause</h3>
+              <p>Alternate authentication entry points that skip or weaken credential checks can create sessions without a correct password.</p>
+              <h3>Remediation / security control</h3>
+              <p>Shared secure credential verifier for /login and /quick-login; reject missing/incorrect passwords.</p>
+              <p>Route /quick-login through the same parameterized lookup and hash verification as /login; never create a session after failed authentication.</p>
+              <h3>Before / after</h3>
+              <table>
+                <thead><tr><th>Phase</th><th>Status</th><th>Observed</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Before remediation</td>
+                    <td>NOT VULNERABLE</td>
+                    <td class="mono">Missing/incorrect credentials rejected; valid quick-login established identity marker (auth_enforced=True, valid_authed=True).</td>
+                  </tr>
+                  <tr>
+                    <td>After remediation</td>
+                    <td>Not run</td>
+                    <td class="mono">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>Comparison:</strong> Incomplete (missing phase)
+                 · <strong>Regression:</strong> incomplete</p>
+              <h3>Known limitations</h3>
+              <p>Does not evaluate MFA, lockout, or credential stuffing defenses.</p>
+            </section>
+            
+            <section class="case page-break">
+              <h2>V3 — Role Authorization</h2>
+              <h3>Methodology</h3>
+              <p>Employee access to /admin (including ?role=admin probe) vs genuine administrator access.</p>
+              <h3>Root cause</h3>
+              <p>Trusting client-supplied role values or skipping server-side checks exposes administrative functions.</p>
+              <h3>Remediation / security control</h3>
+              <p>Server-side RBAC from database role keyed by session user_id; ignore client role hints.</p>
+              <p>admin_required loads the user from the database and allows only role == admin.</p>
+              <h3>Before / after</h3>
+              <table>
+                <thead><tr><th>Phase</th><th>Status</th><th>Observed</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Before remediation</td>
+                    <td>NOT VULNERABLE</td>
+                    <td class="mono">Employee denied; client-supplied role ignored; administrator marker present.</td>
+                  </tr>
+                  <tr>
+                    <td>After remediation</td>
+                    <td>Not run</td>
+                    <td class="mono">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>Comparison:</strong> Incomplete (missing phase)
+                 · <strong>Regression:</strong> incomplete</p>
+              <h3>Known limitations</h3>
+              <p>Does not cover horizontal privilege among admin accounts or SSO federation.</p>
+            </section>
+            
+            <section class="case page-break">
+              <h2>V4 — Profile Access Control</h2>
+              <h3>Methodology</h3>
+              <p>Compare own profile marker, denied peer marker, and authorized administrative view.</p>
+              <h3>Root cause</h3>
+              <p>Direct object references without ownership checks disclose other users' records.</p>
+              <h3>Remediation / security control</h3>
+              <p>Object-level authorization: owner or genuine administrator; 404 for nonexistent IDs.</p>
+              <p>Require authentication; permit self or admin; deny unauthorized cross-account access.</p>
+              <h3>Before / after</h3>
+              <table>
+                <thead><tr><th>Phase</th><th>Status</th><th>Observed</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Before remediation</td>
+                    <td>NOT VULNERABLE</td>
+                    <td class="mono">Own marker (SENTINEL-PROFILE-MARKER:GHIAS-001) visible; other marker denied to employee; administrator could view other marker (True).</td>
+                  </tr>
+                  <tr>
+                    <td>After remediation</td>
+                    <td>Not run</td>
+                    <td class="mono">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>Comparison:</strong> Incomplete (missing phase)
+                 · <strong>Regression:</strong> incomplete</p>
+              <h3>Known limitations</h3>
+              <p>Does not evaluate mass-assignment or enumeration of all object IDs.</p>
+            </section>
+            
+            <section class="case page-break">
+              <h2>V5 — Output Escaping</h2>
+              <h3>Methodology</h3>
+              <p>Submit a harmless local markup marker; compare returned text to escaped representation; optional manual browser verification field.</p>
+              <h3>Root cause</h3>
+              <p>Inserting untrusted input into HTML without encoding enables reflected scripting.</p>
+              <h3>Remediation / security control</h3>
+              <p>Jinja2 automatic HTML escaping; render untrusted search text as escaped literals.</p>
+              <p>Enable autoescape; never mark user-supplied query values as trusted HTML.</p>
+              <h3>Before / after</h3>
+              <table>
+                <thead><tr><th>Phase</th><th>Status</th><th>Observed</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Before remediation</td>
+                    <td>NOT VULNERABLE</td>
+                    <td class="mono">Returned text matches expected escaped/literal handling. manual_browser=not_confirmed</td>
+                  </tr>
+                  <tr>
+                    <td>After remediation</td>
+                    <td>Not run</td>
+                    <td class="mono">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p><strong>Comparison:</strong> Incomplete (missing phase)
+                 · <strong>Regression:</strong> incomplete</p>
+              <h3>Known limitations</h3>
+              <p>Raw reflection is an output-handling observation only — not proof of browser script execution. Does not cover DOM XSS or stored XSS.</p>
+            </section>
+            
+
+  <section class="page-break">
+    <h2>Stored result listing</h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Module</th><th>Phase</th><th>Status</th>
+          <th>Account</th><th>Executed</th><th>Duration ms</th><th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>20</td><td>V5</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:03.199359+00:00</td><td>162</td><td class="mono">raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Search · SENTINEL Employee P</td></tr><tr><td>19</td><td>V4</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:03.021684+00:00</td><td>211</td><td class="mono">own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True</td></tr><tr><td>18</td><td>V3</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:02.593712+00:00</td><td>201</td><td class="mono">emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True</td></tr><tr><td>17</td><td>V2</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:02.171028+00:00</td><td>64</td><td class="mono">empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True</td></tr><tr><td>16</td><td>V1</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:01.738025+00:00</td><td>430</td><td class="mono">authed_bad=False; authed_good=True; fixture=none; good_status=200 (status alone not used for classification)</td></tr><tr><td>15</td><td>V5</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:01.210735+00:00</td><td>228</td><td class="mono">raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Search · SENTINEL Employee P</td></tr><tr><td>14</td><td>V4</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:00.909340+00:00</td><td>271</td><td class="mono">own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True</td></tr><tr><td>13</td><td>V3</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:20:00.346900+00:00</td><td>223</td><td class="mono">emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True</td></tr><tr><td>12</td><td>V2</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:19:59.876585+00:00</td><td>78</td><td class="mono">empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True</td></tr><tr><td>11</td><td>V1</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:19:59.397973+00:00</td><td>493</td><td class="mono">authed_bad=False; authed_good=True; fixture=username=Bishu; password=[REDACTED] good_status=200 (status alone not used for classification)</td></tr><tr><td>10</td><td>V5</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:57.772049+00:00</td><td>266</td><td class="mono">raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Search · SENTINEL Employee P</td></tr><tr><td>9</td><td>V4</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:57.484199+00:00</td><td>330</td><td class="mono">own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True</td></tr><tr><td>8</td><td>V3</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:56.893441+00:00</td><td>295</td><td class="mono">emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True</td></tr><tr><td>7</td><td>V2</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:56.315938+00:00</td><td>99</td><td class="mono">empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True</td></tr><tr><td>6</td><td>V1</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:55.700570+00:00</td><td>610</td><td class="mono">authed_bad=False; authed_good=True; fixture=none; good_status=200 (status alone not used for classification)</td></tr><tr><td>5</td><td>V5</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:55.027630+00:00</td><td>375</td><td class="mono">raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Search · SENTINEL Employee P</td></tr><tr><td>4</td><td>V4</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:54.611775+00:00</td><td>354</td><td class="mono">own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True</td></tr><tr><td>3</td><td>V3</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:53.942761+00:00</td><td>303</td><td class="mono">emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True</td></tr><tr><td>2</td><td>V2</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:53.336326+00:00</td><td>79</td><td class="mono">empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True</td></tr><tr><td>1</td><td>V1</td><td></td><td>NOT VULNERABLE</td><td></td><td class="mono">2026-11-28T07:12:52.764771+00:00</td><td>748</td><td class="mono">authed_bad=False; authed_good=True; fixture=username=Bishu; password=[REDACTED] good_status=200 (status alone not used for classification)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Known limitations</h2>
+    <p>Passing V1–V5 demonstrates these laboratory controls in the local environment only. It does not mean the application is production-secure, fully threat-modeled, or suitable for public deployment.</p>
+  </section>
+</body>
+</html>

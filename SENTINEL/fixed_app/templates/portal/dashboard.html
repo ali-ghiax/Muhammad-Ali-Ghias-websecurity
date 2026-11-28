@@ -1,0 +1,154 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-banner-copy">
+    <div class="welcome-banner-tags">
+      <span class="welcome-chip">{{ edition_label }}</span>
+      <span class="welcome-chip subtle">{{ user.role }}</span>
+    </div>
+    <h1>Welcome back, {{ user.display_name }}</h1>
+    <p>Here is your employee portal overview for this laboratory session.</p>
+  </div>
+  <div class="welcome-banner-aside">
+    <div class="marker" id="auth-marker">{{ auth_marker }}</div>
+  </div>
+</section>
+
+<section class="status-strip" aria-label="Session status">
+  <article class="status-card card">
+    <div class="status-card-top">
+      <span class="stat-label">Profile status</span>
+      {{ icon('check-circle', 16) }}
+    </div>
+    <div class="status-card-value">Complete</div>
+    <span class="status-pill success">Verified</span>
+  </article>
+  <article class="status-card card">
+    <div class="status-card-top">
+      <span class="stat-label">Account role</span>
+      {{ icon('user', 16) }}
+    </div>
+    <div class="status-card-value">{{ user.role|capitalize }}</div>
+    <span class="status-pill success">Active</span>
+  </article>
+  <article class="status-card card">
+    <div class="status-card-top">
+      <span class="stat-label">Employee ID</span>
+      {{ icon('hash', 16) }}
+    </div>
+    <div class="status-card-value">{{ user.id }}</div>
+    <span class="status-pill">Laboratory</span>
+  </article>
+  <article class="status-card card">
+    <div class="status-card-top">
+      <span class="stat-label">Security scope</span>
+      {{ icon('shield', 16) }}
+    </div>
+    <div class="status-card-value">Localhost</div>
+    <span class="status-pill success">{{ icon('check-circle', 12) }} Lab only</span>
+  </article>
+</section>
+
+<div class="dash-grid">
+  <section class="card profile-card">
+    <div class="panel-head">
+      <h2>My profile information</h2>
+      <a class="btn btn-secondary" href="{{ url_for('portal.profile', profile_id=user.id) }}">View profile</a>
+    </div>
+    <div class="profile-card-body">
+      <div class="profile-avatar-lg" aria-hidden="true">{{ user.display_name[0]|upper }}</div>
+      <dl class="profile-list compact">
+        <dt>Display name</dt>
+        <dd>{{ user.display_name }}</dd>
+        <dt>Username</dt>
+        <dd class="mono">{{ user.username }}</dd>
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+        <dt>Role</dt>
+        <dd><span class="status-pill">{{ user.role }}</span></dd>
+        <dt>Employee ID</dt>
+        <dd class="mono">{{ user.id }}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="panel-head">
+      <h2>Workspace resources</h2>
+    </div>
+    <div class="resource-list">
+      <a class="resource-item" href="{{ url_for('main.lab_cases') }}">
+        <span class="resource-icon">{{ icon('flask-conical', 16) }}</span>
+        <span>
+          <strong>Educational security cases</strong>
+          <span>Review V1–V5 laboratory case documentation</span>
+        </span>
+        {{ icon('chevron-right', 16) }}
+      </a>
+      <a class="resource-item" href="{{ url_for('main.security_information') }}">
+        <span class="resource-icon">{{ icon('shield', 16) }}</span>
+        <span>
+          <strong>Security information</strong>
+          <span>Localhost scope and laboratory safety notes</span>
+        </span>
+        {{ icon('chevron-right', 16) }}
+      </a>
+      <a class="resource-item" href="{{ url_for('main.about') }}">
+        <span class="resource-icon">{{ icon('info', 16) }}</span>
+        <span>
+          <strong>About SENTINEL</strong>
+          <span>Edition, version, and project context</span>
+        </span>
+        {{ icon('chevron-right', 16) }}
+      </a>
+    </div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:16px;">
+  <div class="panel-head">
+    <h2>Quick actions</h2>
+  </div>
+  <div class="quick-actions">
+    <a class="quick-action" href="{{ url_for('portal.profile', profile_id=user.id) }}">
+      {{ icon('user', 18) }}
+      <strong>View my profile</strong>
+    </a>
+    <a class="quick-action" href="{{ url_for('portal.search') }}">
+      {{ icon('search', 18) }}
+      <strong>Find a colleague</strong>
+    </a>
+    <a class="quick-action" href="{{ url_for('main.lab_cases') }}">
+      {{ icon('flask-conical', 18) }}
+      <strong>Lab cases</strong>
+    </a>
+    <a class="quick-action" href="{{ url_for('main.security_information') }}">
+      {{ icon('shield', 18) }}
+      <strong>Security info</strong>
+    </a>
+    {% if user.role == 'admin' %}
+    <a class="quick-action" href="{{ url_for('portal.admin') }}">
+      {{ icon('shield-check', 18) }}
+      <strong>Admin panel</strong>
+    </a>
+    {% else %}
+    <a class="quick-action" href="{{ url_for('main.about') }}">
+      {{ icon('info', 18) }}
+      <strong>About portal</strong>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+{% if user.role == 'admin' %}
+<section class="card admin-cta" style="margin-top:16px;">
+  <div>
+    <h2>Admin access</h2>
+    <p>You have administrator privileges for this laboratory portal.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('portal.admin') }}">{{ icon('shield-check', 16) }} Go to admin panel</a>
+</section>
+{% endif %}
+{% endblock %}

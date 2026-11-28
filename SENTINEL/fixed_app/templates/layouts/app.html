@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+  {% include "components/sidebar.html" %}
+  <div class="main-column">
+    {% include "components/topbar.html" %}
+    <main class="content" id="main-content">
+      {% include "components/flash.html" %}
+      {% if breadcrumbs is defined %}
+        {% include "components/breadcrumbs.html" %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "components/logout_dialog.html" %}
+{% endblock %}

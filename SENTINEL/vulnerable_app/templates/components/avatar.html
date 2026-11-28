@@ -1,0 +1,10 @@
+{% set person = avatar_user if avatar_user is defined else current_user %}
+{% if person %}
+<div class="user-chip" title="{{ person.display_name }}">
+  <div class="avatar" aria-hidden="true">{{ person.display_name[:1]|upper }}</div>
+  <div class="meta">
+    <strong>{{ person.display_name }}</strong>
+    <span>{{ person.username }} · {{ person.role }}</span>
+  </div>
+</div>
+{% endif %}

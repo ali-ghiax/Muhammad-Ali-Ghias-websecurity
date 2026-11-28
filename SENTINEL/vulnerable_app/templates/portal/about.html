@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}About · {{ app_name }}{% endblock %}
+{% block body %}
+{% if current_user %}
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+  {% include "components/sidebar.html" %}
+  <div class="main-column">
+    {% include "components/topbar.html" %}
+    <main class="content">
+      {% include "components/flash.html" %}
+      {% include "components/breadcrumbs.html" %}
+      <header class="page-header">
+        <h1>About SENTINEL</h1>
+        <p>{{ app_name }}</p>
+      </header>
+      <section class="card">
+        <p>Educational employee workspace for an authorized university laboratory competition.</p>
+        <p>Version: <span class="mono">{{ app_version }}</span></p>
+        <p>Marker: <span class="mono">{{ version_marker }}</span></p>
+        <div class="row-actions">
+          <a class="btn btn-secondary" href="{{ url_for('portal.dashboard') }}">{{ icon('layout-dashboard', 16) }} Dashboard</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+{% include "components/logout_dialog.html" %}
+{% else %}
+<main class="auth-page">
+  <section class="card auth-card" style="width:min(560px,100%);">
+    <div class="brand-row">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/comsat_logo.jpg') }}" alt="COMSATS University Islamabad" width="40" height="40">
+      <div>
+        <strong>SENTINEL</strong>
+        <div class="form-hint">{{ edition_label }}</div>
+      </div>
+    </div>
+    <h1>About SENTINEL</h1>
+    <p>{{ app_name }}</p>
+    <p>Educational employee workspace for an authorized university laboratory competition.</p>
+    <p>Version: <span class="mono">{{ app_version }}</span></p>
+    <div class="row-actions">
+      <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </section>
+</main>
+{% endif %}
+{% endblock %}

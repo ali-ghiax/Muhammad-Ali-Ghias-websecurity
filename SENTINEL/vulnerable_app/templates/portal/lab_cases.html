@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}Lab cases · {{ app_name }}{% endblock %}
+{% block body %}
+{% include "components/lab_warning_banner.html" %}
+{% if current_user %}
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+  {% include "components/sidebar.html" %}
+  <div class="main-column">
+    {% include "components/topbar.html" %}
+    <main class="content">
+      {% include "components/breadcrumbs.html" %}
+{% else %}
+<main class="auth-page">
+  <div style="width:min(960px,100%);">
+{% endif %}
+      <header class="page-header">
+        <h1>Educational security cases</h1>
+        <p>Five independently documented laboratory cases. Fictional data · localhost only.</p>
+      </header>
+      <section class="card">
+        {% if lab_cases %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Title</th>
+                <th scope="col">Route</th>
+                <th scope="col">Method</th>
+                <th scope="col">Status</th>
+                <th scope="col">Evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for case in lab_cases %}
+              <tr>
+                <td><a href="{{ url_for('main.lab_case_detail', case_id=case.case_id) }}" class="mono">{{ case.case_id }}</a></td>
+                <td>{{ case.case_title }}</td>
+                <td class="mono">{{ case.associated_route }}</td>
+                <td class="mono">{{ case.http_method }}</td>
+                <td><span class="status-pill warning">{{ icon('flask-conical', 12) }} {{ case.remediation_status }}</span></td>
+                <td class="mono">{{ case.evidence_reference }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          {{ icon('flask-conical', 28) }}
+          <strong>No lab cases</strong>
+          <p>Case metadata is not available.</p>
+        </div>
+        {% endif %}
+      </section>
+{% if current_user %}
+    </main>
+  </div>
+</div>
+{% include "components/logout_dialog.html" %}
+{% else %}
+  </div>
+</main>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}Profile · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>{{ profile.display_name }}</h1>
+  <p>Employee profile</p>
+</header>
+
+<section class="card">
+  <dl class="profile-list">
+    <dt>Employee ID</dt>
+    <dd class="mono">{{ profile.id }}</dd>
+    <dt>Full name</dt>
+    <dd>{{ profile.display_name }}</dd>
+    <dt>Username</dt>
+    <dd class="mono">{{ profile.username }}</dd>
+    <dt>Email</dt>
+    <dd>{{ profile.email }}</dd>
+    <dt>Role</dt>
+    <dd><span class="status-pill">{{ profile.role }}</span></dd>
+    <dt>Identity marker</dt>
+    <dd><div class="marker" id="profile-marker">{{ profile.profile_marker }}</div></dd>
+  </dl>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="{{ url_for('portal.dashboard') }}">{{ icon('layout-dashboard', 16) }} Back to dashboard</a>
+  </div>
+</section>
+{% endblock %}

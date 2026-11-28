@@ -1,0 +1,15 @@
+{% from "components/icons.html" import icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+    {% set cat = category if category in ['success','error','warning','info'] else 'info' %}
+    <div class="alert alert-{{ cat }}" role="status">
+      {% if cat == 'success' %}{{ icon('check-circle', 16) }}
+      {% elif cat == 'error' %}{{ icon('alert-triangle', 16) }}
+      {% elif cat == 'warning' %}{{ icon('alert-triangle', 16) }}
+      {% else %}{{ icon('info', 16) }}{% endif %}
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}

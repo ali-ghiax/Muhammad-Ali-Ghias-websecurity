@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+{% block body %}
+<main class="auth-page">
+  <section class="card auth-card">
+    <p class="status-pill danger">{{ icon('alert-triangle', 12) }} Error {{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="row-actions">
+      <a class="btn btn-primary" href="{{ url_for('auth.index') }}">Return home</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

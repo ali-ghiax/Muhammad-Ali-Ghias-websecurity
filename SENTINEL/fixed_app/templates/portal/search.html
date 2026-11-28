@@ -1,0 +1,66 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}Search · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Search employees</h1>
+  <p>Find fictional laboratory accounts by name, username, email, or role.</p>
+</header>
+
+<section class="card">
+  <form class="search-form" method="get" action="{{ url_for('portal.search') }}" role="search">
+    <div>
+      <label class="sr-only" for="q">Search query</label>
+      <input class="input" id="q" name="q" type="search" maxlength="200" value="{{ query }}" placeholder="e.g. nashwan">
+    </div>
+    <button type="submit" class="btn btn-primary">{{ icon('search', 16) }} Search</button>
+  </form>
+
+  {% if searched %}
+  <p class="query-echo">Showing results for: <strong>{{ query }}</strong></p>
+  {% endif %}
+
+  {% if searched and results %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Username</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in results %}
+        <tr>
+          <td>
+            {% if current_user.role == 'admin' or current_user.id == emp.id %}
+            <a href="{{ url_for('portal.profile', profile_id=emp.id) }}">{{ emp.display_name }}</a>
+            {% else %}
+            {{ emp.display_name }}
+            {% endif %}
+          </td>
+          <td class="mono">{{ emp.username }}</td>
+          <td>{{ emp.email }}</td>
+          <td><span class="status-pill">{{ emp.role }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif searched %}
+  <div class="empty-state">
+    {{ icon('inbox', 28) }}
+    <strong>No matches</strong>
+    <p>No employees matched “{{ query }}”.</p>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('search', 28) }}
+    <strong>Start a search</strong>
+    <p>Enter a name or username to look up laboratory accounts.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

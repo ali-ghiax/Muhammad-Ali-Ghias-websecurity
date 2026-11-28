@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets / env
+.env
+*.secret
+**/instance/*_secret.txt
+**/instance/*.key
+
+# Databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+*.bak
+*.tmp
+.cache/
+*.log
+tmp/
+temp/
+
+# Nested git (use this workspace root only)
+SENTINEL/.git/

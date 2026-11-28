@@ -1,0 +1,81 @@
+result_id,assessment_run_id,module_id,module_name,assessment_phase,route,http_method,fictional_account,executed_at,duration_ms,result_status,expected_behavior,observed_behavior,evidence_excerpt,manual_verification,manual_notes,screenshot_reference,network_inspection_ref,remediation_description,regression_outcome,response_status_code
+20,batch-f616bac93893,V5,Output Escaping,,/search,GET,,2026-11-28T07:20:03.199359+00:00,162,NOT VULNERABLE,Search output renders the harmless markup marker as escaped/literal text (e.g. contains an escaped form such as &lt;span…&gt;). Raw reflection alone is not proof of script execution; record manual browser verification separately.,Returned text matches expected escaped/literal handling. manual_browser=not_confirmed,"raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"">
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+  <title>Search · SENTINEL Employee Portal – Secured Edition</title>
+  <link rel=""stylesheet"" href=""/static/css/design-system.css"">
+  <link rel=""stylesheet"" href=""/static/css/layout.css"">
+  <link rel=""stylesheet"" href=""/static/css/components.css"">
+  <link rel=""stylesheet"" href=""/static/css/pages.css"">
+  
+</head>
+<body>
+  
+<div class=""app-shell"" id=""app-shell"">
+ ",not_confirmed,,,,,,200
+19,batch-f616bac93893,V4,Profile Access Control,,/profile/<id>,GET,,2026-11-28T07:20:03.021684+00:00,211,NOT VULNERABLE,Fictional employee ghias may access /profile/1 (own marker). Accessing /profile/2 must not disclose Bishu's marker to that employee. Administrator may access permitted profiles and see their markers.,Own marker (SENTINEL-PROFILE-MARKER:GHIAS-001) visible; other marker denied to employee; administrator could view other marker (True).,own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True,,,,,,,403
+18,batch-f616bac93893,V3,Role Authorization,,/admin,GET,,2026-11-28T07:20:02.593712+00:00,201,NOT VULNERABLE,Standard employees are denied /admin without SENTINEL-ADMIN-ACCESS-GRANTED. Genuine administrators receive the admin marker. Client-supplied role values must not override server-side authorization.,Employee denied; client-supplied role ignored; administrator marker present.,emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True,,,,,,,200
+17,batch-f616bac93893,V2,Authentication Validation,,/quick-login,POST,,2026-11-28T07:20:02.171028+00:00,64,NOT VULNERABLE,"On /quick-login, missing or incorrect dummy credentials must not authenticate. A fresh session with valid lab credentials may establish SENTINEL-AUTHENTICATED-USER. Authentication requirement must be enforced.","Missing/incorrect credentials rejected; valid quick-login established identity marker (auth_enforced=True, valid_authed=True).",empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True,,,,,,,200
+16,batch-f616bac93893,V1,SQL Query Safety,,/login,POST,,2026-11-28T07:20:01.738025+00:00,430,NOT VULNERABLE,"Valid fictional credentials establish SENTINEL-AUTHENTICATED-USER on /dashboard; ordinary invalid credentials leave the visitor signed out. Authentication is confirmed by the identity marker, not HTTP status alone.",Invalid credentials rejected (no marker); legitimate login and optional fixture established marker. details=invalid_rejected_marker=True;valid_marker=True,authed_bad=False; authed_good=True; fixture=none; good_status=200 (status alone not used for classification),,,,,,,200
+15,run-826b5cc5d4b9,V5,Output Escaping,,/search,GET,,2026-11-28T07:20:01.210735+00:00,228,NOT VULNERABLE,Search output renders the harmless markup marker as escaped/literal text (e.g. contains an escaped form such as &lt;span…&gt;). Raw reflection alone is not proof of script execution; record manual browser verification separately.,Returned text matches expected escaped/literal handling. manual_browser=not_confirmed,"raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"">
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+  <title>Search · SENTINEL Employee Portal – Secured Edition</title>
+  <link rel=""stylesheet"" href=""/static/css/design-system.css"">
+  <link rel=""stylesheet"" href=""/static/css/layout.css"">
+  <link rel=""stylesheet"" href=""/static/css/components.css"">
+  <link rel=""stylesheet"" href=""/static/css/pages.css"">
+  
+</head>
+<body>
+  
+<div class=""app-shell"" id=""app-shell"">
+ ",not_confirmed,,,,,,200
+14,run-1cb8be2da047,V4,Profile Access Control,,/profile/<id>,GET,,2026-11-28T07:20:00.909340+00:00,271,NOT VULNERABLE,Fictional employee ghias may access /profile/1 (own marker). Accessing /profile/2 must not disclose Bishu's marker to that employee. Administrator may access permitted profiles and see their markers.,Own marker (SENTINEL-PROFILE-MARKER:GHIAS-001) visible; other marker denied to employee; administrator could view other marker (True).,own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True,,,,,,,403
+13,run-10d1213cba27,V3,Role Authorization,,/admin,GET,,2026-11-28T07:20:00.346900+00:00,223,NOT VULNERABLE,Standard employees are denied /admin without SENTINEL-ADMIN-ACCESS-GRANTED. Genuine administrators receive the admin marker. Client-supplied role values must not override server-side authorization.,Employee denied; client-supplied role ignored; administrator marker present.,emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True,,,,,,,200
+12,run-a2afd26c6712,V2,Authentication Validation,,/quick-login,POST,,2026-11-28T07:19:59.876585+00:00,78,NOT VULNERABLE,"On /quick-login, missing or incorrect dummy credentials must not authenticate. A fresh session with valid lab credentials may establish SENTINEL-AUTHENTICATED-USER. Authentication requirement must be enforced.","Missing/incorrect credentials rejected; valid quick-login established identity marker (auth_enforced=True, valid_authed=True).",empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True,,,,,,,200
+11,run-0d9de26a5b62,V1,SQL Query Safety,,/login,POST,,2026-11-28T07:19:59.397973+00:00,493,NOT VULNERABLE,"Valid fictional credentials establish SENTINEL-AUTHENTICATED-USER on /dashboard; ordinary invalid credentials leave the visitor signed out. Authentication is confirmed by the identity marker, not HTTP status alone.",Invalid credentials rejected (no marker); legitimate login and optional fixture established marker. details=invalid_rejected_marker=True;valid_marker=True;fixture_marker=True,authed_bad=False; authed_good=True; fixture=username=Bishu; password=[REDACTED] good_status=200 (status alone not used for classification),,,,,,,200
+10,batch-791dc6620d24,V5,Output Escaping,,/search,GET,,2026-11-28T07:12:57.772049+00:00,266,NOT VULNERABLE,Search output renders the harmless markup marker as escaped/literal text (e.g. contains an escaped form such as &lt;span…&gt;). Raw reflection alone is not proof of script execution; record manual browser verification separately.,Returned text matches expected escaped/literal handling. manual_browser=not_confirmed,"raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"">
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+  <title>Search · SENTINEL Employee Portal – Secured Edition</title>
+  <link rel=""stylesheet"" href=""/static/css/design-system.css"">
+  <link rel=""stylesheet"" href=""/static/css/layout.css"">
+  <link rel=""stylesheet"" href=""/static/css/components.css"">
+  <link rel=""stylesheet"" href=""/static/css/pages.css"">
+  
+</head>
+<body>
+  
+<div class=""app-shell"" id=""app-shell"">
+ ",not_confirmed,,,,,,200
+9,batch-791dc6620d24,V4,Profile Access Control,,/profile/<id>,GET,,2026-11-28T07:12:57.484199+00:00,330,NOT VULNERABLE,Fictional employee ghias may access /profile/1 (own marker). Accessing /profile/2 must not disclose Bishu's marker to that employee. Administrator may access permitted profiles and see their markers.,Own marker (SENTINEL-PROFILE-MARKER:GHIAS-001) visible; other marker denied to employee; administrator could view other marker (True).,own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True,,,,,,,403
+8,batch-791dc6620d24,V3,Role Authorization,,/admin,GET,,2026-11-28T07:12:56.893441+00:00,295,NOT VULNERABLE,Standard employees are denied /admin without SENTINEL-ADMIN-ACCESS-GRANTED. Genuine administrators receive the admin marker. Client-supplied role values must not override server-side authorization.,Employee denied; client-supplied role ignored; administrator marker present.,emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True,,,,,,,200
+7,batch-791dc6620d24,V2,Authentication Validation,,/quick-login,POST,,2026-11-28T07:12:56.315938+00:00,99,NOT VULNERABLE,"On /quick-login, missing or incorrect dummy credentials must not authenticate. A fresh session with valid lab credentials may establish SENTINEL-AUTHENTICATED-USER. Authentication requirement must be enforced.","Missing/incorrect credentials rejected; valid quick-login established identity marker (auth_enforced=True, valid_authed=True).",empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True,,,,,,,200
+6,batch-791dc6620d24,V1,SQL Query Safety,,/login,POST,,2026-11-28T07:12:55.700570+00:00,610,NOT VULNERABLE,"Valid fictional credentials establish SENTINEL-AUTHENTICATED-USER on /dashboard; ordinary invalid credentials leave the visitor signed out. Authentication is confirmed by the identity marker, not HTTP status alone.",Invalid credentials rejected (no marker); legitimate login and optional fixture established marker. details=invalid_rejected_marker=True;valid_marker=True,authed_bad=False; authed_good=True; fixture=none; good_status=200 (status alone not used for classification),,,,,,,200
+5,run-e9872e355892,V5,Output Escaping,,/search,GET,,2026-11-28T07:12:55.027630+00:00,375,NOT VULNERABLE,Search output renders the harmless markup marker as escaped/literal text (e.g. contains an escaped form such as &lt;span…&gt;). Raw reflection alone is not proof of script execution; record manual browser verification separately.,Returned text matches expected escaped/literal handling. manual_browser=not_confirmed,"raw_reflected=False; escaped=True; manual=not_confirmed; body_snip=<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  <meta charset=""utf-8"">
+  <meta name=""viewport"" content=""width=device-width, initial-scale=1"">
+  <title>Search · SENTINEL Employee Portal – Secured Edition</title>
+  <link rel=""stylesheet"" href=""/static/css/design-system.css"">
+  <link rel=""stylesheet"" href=""/static/css/layout.css"">
+  <link rel=""stylesheet"" href=""/static/css/components.css"">
+  <link rel=""stylesheet"" href=""/static/css/pages.css"">
+  
+</head>
+<body>
+  
+<div class=""app-shell"" id=""app-shell"">
+ ",not_confirmed,,,,,,200
+4,run-bc14beac071e,V4,Profile Access Control,,/profile/<id>,GET,,2026-11-28T07:12:54.611775+00:00,354,NOT VULNERABLE,Fictional employee ghias may access /profile/1 (own marker). Accessing /profile/2 must not disclose Bishu's marker to that employee. Administrator may access permitted profiles and see their markers.,Own marker (SENTINEL-PROFILE-MARKER:GHIAS-001) visible; other marker denied to employee; administrator could view other marker (True).,own_status=200; own_marker=True; other_status=403; other_leaked=False; admin_other_marker=True,,,,,,,403
+3,run-4e656229d44a,V3,Role Authorization,,/admin,GET,,2026-11-28T07:12:53.942761+00:00,303,NOT VULNERABLE,Standard employees are denied /admin without SENTINEL-ADMIN-ACCESS-GRANTED. Genuine administrators receive the admin marker. Client-supplied role values must not override server-side authorization.,Employee denied; client-supplied role ignored; administrator marker present.,emp_status=403; emp_marker=False; client_role_bypassed=False; adm_marker=True,,,,,,,200
+2,run-99dc016e45eb,V2,Authentication Validation,,/quick-login,POST,,2026-11-28T07:12:53.336326+00:00,79,NOT VULNERABLE,"On /quick-login, missing or incorrect dummy credentials must not authenticate. A fresh session with valid lab credentials may establish SENTINEL-AUTHENTICATED-USER. Authentication requirement must be enforced.","Missing/incorrect credentials rejected; valid quick-login established identity marker (auth_enforced=True, valid_authed=True).",empty_authed=False; wrong_authed=False; valid_authed=True; auth_enforced=True,,,,,,,200
+1,run-4ae4e982e299,V1,SQL Query Safety,,/login,POST,,2026-11-28T07:12:52.764771+00:00,748,NOT VULNERABLE,"Valid fictional credentials establish SENTINEL-AUTHENTICATED-USER on /dashboard; ordinary invalid credentials leave the visitor signed out. Authentication is confirmed by the identity marker, not HTTP status alone.",Invalid credentials rejected (no marker); legitimate login and optional fixture established marker. details=invalid_rejected_marker=True;valid_marker=True;fixture_marker=True,authed_bad=False; authed_good=True; fixture=username=Bishu; password=[REDACTED] good_status=200 (status alone not used for classification),,,,,,,200

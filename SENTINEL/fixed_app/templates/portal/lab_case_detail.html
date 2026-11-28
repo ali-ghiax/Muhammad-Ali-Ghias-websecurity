@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_id }} · {{ app_name }}{% endblock %}
+{% block body %}
+{% if current_user %}
+<div class="app-shell" id="app-shell">
+  <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+  {% include "components/sidebar.html" %}
+  <div class="main-column">
+    {% include "components/topbar.html" %}
+    <main class="content">
+      {% include "components/breadcrumbs.html" %}
+{% else %}
+<main class="auth-page">
+  <div style="width:min(720px,100%);">
+{% endif %}
+      <header class="page-header">
+        <h1>{{ case.case_id }} — {{ case.case_title }}</h1>
+        <p><span class="mono">{{ case.http_method }} {{ case.associated_route }}</span></p>
+        <span class="status-pill success">{{ case.remediation_status }}</span>
+      </header>
+      <section class="card stack">
+        <div>
+          <h2>Educational objective</h2>
+          <p>{{ case.educational_objective }}</p>
+        </div>
+        <div>
+          <h2>Expected secure behavior</h2>
+          <p>{{ case.expected_secure_behavior }}</p>
+        </div>
+        <div>
+          <h2>Relevant source file</h2>
+          <p class="mono">{{ case.relevant_source_file }}</p>
+        </div>
+        <div>
+          <h2>Manual verification</h2>
+          <p>{{ case.manual_verification_instructions }}</p>
+        </div>
+        <div>
+          <h2>Evidence reference</h2>
+          <p class="mono">{{ case.evidence_reference }}</p>
+        </div>
+        <div class="row-actions">
+          <a class="btn btn-secondary" href="{{ url_for('main.lab_cases') }}">All cases</a>
+          <a class="btn btn-primary" href="{{ case.associated_route.replace('<id>', '1') if '<id>' in case.associated_route else case.associated_route }}">Open route</a>
+        </div>
+      </section>
+{% if current_user %}
+    </main>
+  </div>
+</div>
+{% include "components/logout_dialog.html" %}
+{% else %}
+  </div>
+</main>
+{% endif %}
+{% endblock %}

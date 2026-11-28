@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}Administration · {{ app_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Administration</h1>
+  <p>Read-only laboratory directory for {{ user.display_name }}.</p>
+  <div class="marker" id="admin-marker">{{ admin_marker }}</div>
+</header>
+
+<section class="card-grid" aria-label="Organization statistics">
+  <article class="card">
+    <div class="stat-label">Total employees</div>
+    <div class="stat-value">{{ total_employees }}</div>
+  </article>
+  <article class="card">
+    <div class="stat-label">Employees</div>
+    <div class="stat-value">{{ role_counts.get('employee', 0) }}</div>
+  </article>
+  <article class="card">
+    <div class="stat-label">Administrators</div>
+    <div class="stat-value">{{ role_counts.get('admin', 0) }}</div>
+  </article>
+</section>
+
+<section class="card" style="margin-top:16px;">
+  <h2>Employee directory</h2>
+  {% if employees %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Name</th>
+          <th scope="col">Username</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for emp in employees %}
+        <tr>
+          <td class="mono">{{ emp.id }}</td>
+          <td><a href="{{ url_for('portal.profile', profile_id=emp.id) }}">{{ emp.display_name }}</a></td>
+          <td class="mono">{{ emp.username }}</td>
+          <td>{{ emp.email }}</td>
+          <td><span class="status-pill">{{ emp.role }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    {{ icon('users', 28) }}
+    <strong>No employees</strong>
+    <p>The directory is empty.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
