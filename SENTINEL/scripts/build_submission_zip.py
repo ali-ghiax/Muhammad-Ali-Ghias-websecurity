@@ -16,7 +16,6 @@ OUT_NAME = "TeamID_WebSecurity.zip"
 
 INCLUDE_ROOT_FILES = {
     "requirements.txt",
-    "README.md",
     "REMEDIATION.md",
     "LAB_CASES.md",
     "FINAL_AUDIT.md",
@@ -28,6 +27,9 @@ INCLUDE_ROOT_FILES = {
     "start_tool.bat",
     "reset_database.bat",
 }
+
+# README lives at the VisioSpark workspace root (parent of SENTINEL/).
+WORKSPACE_README = ROOT.parent / "README.md"
 
 INCLUDE_DIRS = (
     "vulnerable_app",
@@ -93,6 +95,10 @@ def main() -> int:
 
     count = 0
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if WORKSPACE_README.is_file():
+            zf.write(WORKSPACE_README, arcname="SENTINEL/README.md")
+            count += 1
+
         for name in sorted(INCLUDE_ROOT_FILES):
             path = ROOT / name
             if path.is_file() and not _excluded(path):

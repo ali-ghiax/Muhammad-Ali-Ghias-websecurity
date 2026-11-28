@@ -13,11 +13,13 @@ Passing V1–V5 demonstrates these laboratory controls in the local environment 
 
 SENTINEL provides:
 
-1. A **Learning Edition** employee portal (`vulnerable_app/`) with five instructor-facing educational weaknesses.
-2. An independent **Secured Edition** portal (`fixed_app/`) with matching UX and remediations.
-3. A **Security Assurance** dashboard (`pentest_tool/`) that runs five regression modules, stores evidence, compares before/after phases, and exports reports.
+1. A **Learning Edition** employee portal (`SENTINEL/vulnerable_app/`) with five instructor-facing educational weaknesses.
+2. An independent **Secured Edition** portal (`SENTINEL/fixed_app/`) with matching UX and remediations.
+3. A **Security Assurance** dashboard (`SENTINEL/pentest_tool/`) that runs five regression modules, stores evidence, compares before/after phases, and exports reports.
 
 Portals share routes and visual design but use **separate databases** and **separate session cookies**. Only one portal may bind port **5000** at a time. The dashboard stays on port **5001**.
+
+Windows one-click starters live in `Application Run/`. Screenshots are under `Pictures/`.
 
 ---
 
@@ -25,20 +27,20 @@ Portals share routes and visual design but use **separate databases** and **sepa
 
 ```
 Browser
-  ├─ http://127.0.0.1:5000  →  vulnerable_app OR fixed_app  (SQLite users.db)
-  └─ http://127.0.0.1:5001  →  pentest_tool                 (SQLite security_results.db)
+  ├─ http://127.0.0.1:5000  →  SENTINEL/vulnerable_app OR fixed_app  (SQLite users.db)
+  └─ http://127.0.0.1:5001  →  SENTINEL/pentest_tool                 (SQLite security_results.db)
                                     │
                                     └─ bounded Requests client → 127.0.0.1:5000 only
 ```
 
 | Component | Path | Bind | Database |
 |---|---|---|---|
-| Learning portal | `vulnerable_app/` | `127.0.0.1:5000` | `vulnerable_app/users.db` |
-| Secured portal | `fixed_app/` | `127.0.0.1:5000` | `fixed_app/users.db` |
-| Assessment console | `pentest_tool/` | `127.0.0.1:5001` | `pentest_tool/security_results.db` |
-| Evidence tree | `evidence/` | — | Markdown placeholders, screenshots/, reports/ |
+| Learning portal | `SENTINEL/vulnerable_app/` | `127.0.0.1:5000` | `SENTINEL/vulnerable_app/users.db` |
+| Secured portal | `SENTINEL/fixed_app/` | `127.0.0.1:5000` | `SENTINEL/fixed_app/users.db` |
+| Assessment console | `SENTINEL/pentest_tool/` | `127.0.0.1:5001` | `SENTINEL/pentest_tool/security_results.db` |
+| Evidence tree | `SENTINEL/evidence/` | — | Markdown placeholders, screenshots/, reports/ |
 
-Supporting docs: `LAB_CASES.md`, `REMEDIATION.md`, `FINAL_AUDIT.md`, `MANUAL_VERIFICATION_CHECKLIST.md`.
+Supporting docs (under `SENTINEL/`): `LAB_CASES.md`, `REMEDIATION.md`, `FINAL_AUDIT.md`, `MANUAL_VERIFICATION_CHECKLIST.md`.
 
 ---
 
@@ -80,7 +82,7 @@ Optional: copy `.env.example` to `.env` to set `FIXED_APP_SECRET`, `VULNERABLE_A
 ## Database initialization and reset
 
 ```powershell
-# Windows
+# Windows (from SENTINEL/)
 cd vulnerable_app
 ..\.venv\Scripts\python.exe seed.py --reset
 cd ..\fixed_app
@@ -90,7 +92,7 @@ cd ..
 ```
 
 ```bash
-# Linux / macOS
+# Linux / macOS (from SENTINEL/)
 cd vulnerable_app && ../.venv/bin/python seed.py --reset && cd ..
 cd fixed_app && ../.venv/bin/python seed.py --reset && cd ..
 ```
@@ -101,7 +103,7 @@ Show seeded accounts (from inside a portal directory):
 python seed.py --show-credentials
 ```
 
-Portal reset does **not** delete `pentest_tool/security_results.db` (assessment history). To clear evidence history, stop the console and delete that file, then restart.
+Portal reset does **not** delete `SENTINEL/pentest_tool/security_results.db` (assessment history). To clear evidence history, stop the console and delete that file, then restart.
 
 ---
 
@@ -123,13 +125,13 @@ Identity markers:
 
 ## Startup commands and ports
 
-| Service | Port | Command |
+| Service | Port | Command (from `SENTINEL/`) |
 |---|---|---|
 | Learning portal | 5000 | `cd vulnerable_app` → `python app.py` |
 | Secured portal | 5000 | `cd fixed_app` → `python app.py` |
 | Assurance console | 5001 | `cd pentest_tool` → `python app.py` |
 
-Windows helpers:
+Windows helpers (`SENTINEL/` or `Application Run/`):
 
 ```powershell
 .\start_portal.bat    # choose Learning (1) or Secured (2)
@@ -219,7 +221,7 @@ Reports include methodology, scope, root cause, remediation, before/after (when 
 ## Known limitations
 
 - Educational localhost lab only; not a full penetration test.
-- Learning weaknesses are intentional demo hooks in `vulnerable_app/lab/demos/`.
+- Learning weaknesses are intentional demo hooks in `SENTINEL/vulnerable_app/lab/demos/`.
 - CSRF hardening ships on the Secured edition; Learning edition intentionally omits it for simpler educational login flows where applicable.
 - V5 automated result = output-handling observation; browser script execution requires manual confirmation.
 - Charts and remediation % never invent data when phases or results are missing.
@@ -230,14 +232,14 @@ Reports include methodology, scope, root cause, remediation, before/after (when 
 ## Live demonstration procedure (suggested)
 
 1. Seed both portal databases (`seed.py --reset` in each app folder).
-2. Terminal A: Learning portal (`vulnerable_app/app.py`). Terminal B: console (`pentest_tool/app.py`).
+2. Terminal A: Learning portal (`SENTINEL/vulnerable_app/app.py`). Terminal B: console (`SENTINEL/pentest_tool/app.py`).
 3. Show `/login`, dashboard marker, `/lab-cases`.
 4. Console phase **Before** → Run All → show History + a Finding Detail.
 5. Stop Learning portal; start Secured portal on the same port.
 6. Phase **After** → Run All → Comparison + export HTML/CSV.
 7. Optionally print `/reports/print`.
 
-Automated checks:
+Automated checks (from `SENTINEL/`):
 
 ```powershell
 python -m pytest tests -q
@@ -253,7 +255,8 @@ python scripts\verify_report_exports.py
 Build with:
 
 ```powershell
+cd SENTINEL
 python scripts\build_submission_zip.py
 ```
 
-Produces `TeamID_WebSecurity.zip` (replace `TeamID` with your team identifier). Includes `vulnerable_app/`, `fixed_app/`, `pentest_tool/`, `evidence/`, `requirements.txt`, `README.md`, and supporting docs. Excludes `.venv`, caches, secrets, and local `*.db` files (re-seed on the judge machine).
+Produces `TeamID_WebSecurity.zip` (replace `TeamID` with your team identifier). Includes `vulnerable_app/`, `fixed_app/`, `pentest_tool/`, `evidence/`, `requirements.txt`, root `README.md`, and supporting docs. Excludes `.venv`, caches, secrets, and local `*.db` files (re-seed on the judge machine).
